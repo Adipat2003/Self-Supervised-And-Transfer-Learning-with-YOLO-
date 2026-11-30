@@ -1,30 +1,29 @@
-Sure, here's a detailed summary of your project for your GitHub README:
+# Self-Supervised Learning and Object Detection
 
----
+Two PyTorch coursework experiments explore representation learning and object detection.
 
-# Self-Supervised and Transfer Learning, Object Detection
+- `Self-Supervised Learning by Rotation Prediction on CIFAR10/ResNet18.ipynb` trains a ResNet-18 to predict image rotations, then compares CIFAR-10 classification with pretrained and randomly initialized weights.
+- `YOLO Object Detection on PASCAL VOC/MP3_P2.ipynb` trains and evaluates a YOLO-style detector with a ResNet/DetNet backbone on PASCAL VOC 2007. The repository includes the model, loss, dataset, prediction and evaluation code, and an example output video.
 
-This project is divided into two parts, both focusing on different aspects of machine learning using PyTorch.
+## Requirements
 
-### Part 1: Self-Supervised Learning by Rotation Prediction on CIFAR10
+Use Python and Jupyter with PyTorch, torchvision, NumPy, OpenCV, matplotlib and tqdm installed. The notebooks were created in a GPU environment. Training takes substantial time and GPU memory. CIFAR-10 and pretrained ResNet weights download through torchvision. No dependency versions or trained model checkpoints are included, so results can vary with the environment.
 
-In this part, a model is trained on a self-supervised task using the CIFAR10 dataset, which consists of small (32x32) images belonging to 10 different object classes. The model architecture used is ResNet18.
+## Run the CIFAR-10 experiment
 
-The self-supervised training task is image rotation prediction. All training images are randomly rotated by 0, 90, 180, or 270 degrees. The network is then trained to classify the rotation of each input image using cross-entropy loss. This task is treated as pre-training, and the pre-trained weights are then fine-tuned on the supervised CIFAR10 classification task.
+Open the rotation notebook in Jupyter from its containing directory and run its cells in order. CIFAR-10 downloads to `data/`. The notebook saves `cifar_net.pth` after rotation training. The final Google Colab export cell is optional and requires Google Drive.
 
-Tasks completed include:
-- Training a ResNet18 on the Rotation task.
-- Fine-tuning only the weights of the final block of convolutional layers and linear layer on the supervised CIFAR10 classification task.
-- Training the full network on the supervised CIFAR10 classification task.
+## Run the detector
 
-### Part 2: YOLO Object Detection on PASCAL VOC
+From the detector directory, download the PASCAL VOC 2007 train/validation and test archives, then convert their XML annotations into the text format consumed by the notebook:
 
-In this part of the project, an object detection model based on YOLOv1 (You Only Look Once version 1) is implemented and trained on the PASCAL VOC 2007 dataset¹.
+```sh
+cd 'YOLO Object Detection on PASCAL VOC'
+bash download_data.sh
+python prepare_annotations.py
+jupyter notebook MP3_P2.ipynb
+```
 
-YOLOv1 is a single-stage object detection model that frames object detection as a regression problem to spatially separated bounding boxes and associated class probabilities³. Unlike two-stage detectors, which require multiple feature extraction steps, YOLOv1 extracts features from images with a convolutional neural network only once⁴. This makes YOLOv1 significantly faster than two-stage detectors, though at the cost of lower accuracy².
+Run the notebook cells in order. The script downloads and extracts datasets into `data/`. Run it only on a fresh data directory. The notebook trains from pretrained backbone weights by default and saves checkpoints under `checkpoints/`. No trained detector checkpoints, input video, or original annotation lists are included. The optional video cell expects a local `veddy.MOV`, and the later checkpoint comparison requires checkpoints produced by training. The included output video is a prior result, not a reproducible checkpoint.
 
-The main tasks completed in this part of the project include:
-
-1. **Implementing the YOLO loss function**: The YOLO loss function is a key component of the YOLOv1 model. It is responsible for calculating the difference between the predicted bounding boxes and class probabilities and the ground truth. The loss function guides the model during the training process to adjust its parameters and improve its predictions.
-
-2. **Training the model**: The YOLOv1 model is trained on the PASCAL VOC 2007 dataset, a widely used dataset for object detection tasks. The goal is to achieve a mean Average Precision (mAP) close to 0.5 after 50 epochs of training. The mAP is a common metric used to evaluate the performance of object detection models.
+The two notebooks retain their original experiment settings and saved historical outputs. The rotation training loop now uses the requested classification or rotation labels, so newly run results may differ from the saved outputs.

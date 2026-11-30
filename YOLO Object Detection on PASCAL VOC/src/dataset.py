@@ -54,7 +54,7 @@ class VocDetectorDataset(DataLoader.Dataset):
                 c = split_line[5 + 5 * i]
                 box.append([x1, y1, x2, y2])
                 label.append(int(c) + 1)
-            self.boxes.append(torch.Tensor(box))
+            self.boxes.append(torch.tensor(box, dtype=torch.float32).reshape(-1, 4))
             self.labels.append(torch.LongTensor(label))
         self.num_samples = len(self.boxes)
 
@@ -62,7 +62,7 @@ class VocDetectorDataset(DataLoader.Dataset):
 
     def __getitem__(self, idx):
         fname = self.fnames[idx]
-        img = cv2.imread(os.path.join(self.root + fname))
+        img = cv2.imread(os.path.join(self.root, fname))
 
         boxes = self.boxes[idx].clone()
         labels = self.labels[idx].clone()
