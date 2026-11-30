@@ -123,7 +123,7 @@ def predict_image(model, image_name, root_img_directory=""):
     """
 
     result = []
-    image = cv2.imread(os.path.join(root_img_directory + image_name))
+    image = cv2.imread(os.path.join(root_img_directory, image_name))
     h, w, _ = image.shape
     img = cv2.resize(image, (YOLO_IMG_DIM, YOLO_IMG_DIM))
     img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
@@ -138,7 +138,7 @@ def predict_image(model, image_name, root_img_directory=""):
     img = transform(img)
     with torch.no_grad():
         img = Variable(img[None, :, :, :])
-        img = img.cuda()
+        img = img.to(next(model.parameters()).device)
 
         pred = model(img)  # 1xSxSx(B*5+C)
         pred = pred.cpu()
